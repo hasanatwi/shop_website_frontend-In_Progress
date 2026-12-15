@@ -870,7 +870,7 @@
   >
     <input 
       onMouseDown={handleMouseDown}
-      type={PASSWORD_IDS.includes(component.component_id) ? "password" : "text"}
+      type={PASSWORD_IDS.includes(component_id) ? "password" : "text"}
       onChange={(e) => {
         const value = e.target.value;
         handleChange("label", value);
