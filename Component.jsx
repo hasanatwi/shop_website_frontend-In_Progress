@@ -15,7 +15,7 @@
     const [lowestZIndex, setLowestZIndex]=useState(isTheLowest);//is there something wrong with isTheLowest here?
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
   
-    const backendUrl="http://localhost:3000";
+    const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
     useEffect(()=>{
       console.log("We are in the Component, the value of isAdmin is: "+isAdmin);

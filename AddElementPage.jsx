@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
 
 
-const backendUrl="http://localhost:3000";
+const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
 function DisplayPages({setPageToNavigateTo, newSelectedPageName, editClicked}){
 const [pages, setPages]=useState(null);
@@ -25,7 +25,7 @@ useEffect(() => {
         if(response.ok){
         console.log("The data was retrieved successfully from the server");
         const result=await response.json();
-        console.log("The pages that I got from the server is: ");
+        console.log("The pages that I got from the server are: ");
         console.log(result.data);
         setPages(result.data);
         }
