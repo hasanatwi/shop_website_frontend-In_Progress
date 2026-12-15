@@ -11,7 +11,7 @@ import Page from "./Page";
 import AddOptions from "./AddOptions";
 import AddElementPage from "./AddElementPage";
 
-const backendUrl="http://localhost:3000";
+const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
 function KeyedByUrl({ children }) {
   const location = useLocation();

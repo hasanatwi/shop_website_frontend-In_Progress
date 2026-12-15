@@ -2,7 +2,7 @@
     import React, {useState} from "react";
     import { useNavigate } from "react-router-dom";
     
-    const backendUrl="http://localhost:3000";
+    const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
     export default function AddOptions({setType, addButtonPressed, setAddButtonPressed, setCreateComponentPage}) {
       const navigate=useNavigate();
