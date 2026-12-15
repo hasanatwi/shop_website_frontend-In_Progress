@@ -425,8 +425,6 @@ const updateComponent=async(e)=>{
     
     if(divDisplayOptions)
       navigate(-1);
-    else
-    window.location.reload();
 
   };
 
