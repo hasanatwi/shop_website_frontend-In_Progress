@@ -15,6 +15,8 @@
     const [lowestZIndex, setLowestZIndex]=useState(isTheLowest);//is there something wrong with isTheLowest here?
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
   
+    const backendUrl="http://localhost:3000";
+
     useEffect(()=>{
       console.log("We are in the Component, the value of isAdmin is: "+isAdmin);
     },[]);
@@ -28,7 +30,7 @@
     const updateIsTheLowest = async (value) => {
   try {
     const response = await fetch(
-      'https://shop-website-backend-irx9.onrender.com/updateIsTheLowest',
+      '${backendUrl}/updateIsTheLowest',
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -86,7 +88,7 @@
     const addCategoryToDivision=async(e)=>{
       try{
         const response=await fetch(
-          'https://shop-website-backend-irx9.onrender.com/addCategoryToDivision',
+          '${backendUrl}/addCategoryToDivision',
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -103,7 +105,7 @@
       console.log("The handleDelete was entered");
       try{
         const response=await fetch(
-          'https://shop-website-backend-irx9.onrender.com/deleteComponent',
+          `${backendUrl}/deleteComponent`,
           {
             method: "DELETE",
             headers: {"Content-Type":"application/json"},
@@ -127,7 +129,7 @@
         try
         {
           const response=await fetch(
-          'https://shop-website-backend-irx9.onrender.com/updateComponent',
+          '${backendUrl}/updateComponent',
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -232,7 +234,7 @@
       console.log("The function getInnerComponents was entered");
     try {
       const response = await fetch(
-        `https://shop-website-backend-irx9.onrender.com/getInnerComponents?component_id=${component_id}`,
+        `${backendUrl}/getInnerComponents?component_id=${component_id}`,
         { method: "GET" }
       );
       if(response.ok){

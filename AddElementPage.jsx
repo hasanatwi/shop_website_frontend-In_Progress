@@ -1,6 +1,10 @@
 import { useState, useEffect , useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
+
+
+const backendUrl="http://localhost:3000";
+
 function DisplayPages({setPageToNavigateTo, newSelectedPageName, editClicked}){
 const [pages, setPages]=useState(null);
 const [selectedPageName, setSelectedPageName]=useState(0);
@@ -12,7 +16,7 @@ useEffect(() => {
       const getPages= async()=>{
         try{
         const response=await fetch(
-          'https://shop-website-backend-irx9.onrender.com/getPages',
+          `${backendUrl}/getPages`,
           {
             method: "GET",
             headers: {"Content-Type":"application/json"},
@@ -99,7 +103,7 @@ export default function AddElementPage({page_name, page_id, setComponentSpecs, s
   const getLatestComponentID = async () => {
     console.log("The getLatestComponentID was entered");
       try {
-        const response = await fetch('https://shop-website-backend-irx9.onrender.com/getLatestComponentID', {
+        const response = await fetch(`${backendUrl}/getLatestComponentID`, {
           method: "GET",
           credentials: "include",
         });
@@ -247,7 +251,7 @@ const updateComponent=async(e)=>{
         console.log(pageToNavigateTo);
         try{
         const response=await fetch(
-          'https://shop-website-backend-irx9.onrender.com/updateComponent',
+          `${backendUrl}/updateComponent`,
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -262,7 +266,7 @@ const updateComponent=async(e)=>{
       let itemExists=false;
       try{
         const response1=await fetch(
-          `https://shop-website-backend-irx9.onrender.com/checkComponentID?componentID=${componentID}`,
+          `${backendUrl}/checkComponentID?componentID=${componentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -283,7 +287,7 @@ const updateComponent=async(e)=>{
         console.log("We are about to store the item where it doesn't exist previously in the database");  
         try{
           const response2=await fetch(
-            `https://shop-website-backend-irx9.onrender.com/createItem`,
+            `${backendUrl}/createItem`,
             {
               method: "POST",
               headers: {"Content-Type":"application/json"},
@@ -319,7 +323,7 @@ const updateComponent=async(e)=>{
 
     try {
       const response = await fetch(
-        'https://shop-website-backend-irx9.onrender.com/updateImageURL',
+        `${backendUrl}/updateImageURL`,
         {
           method: "POST",
           credentials: "include",
@@ -359,7 +363,7 @@ const updateComponent=async(e)=>{
     try {
       console.log("The store component was entered");
       const response= await fetch(
-        'https://shop-website-backend-irx9.onrender.com/storeComponent',
+        `${backendUrl}/storeComponent`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -375,7 +379,7 @@ const updateComponent=async(e)=>{
       console.log("We are starting the process that happens when the buttonFunctionality is navigateToItemPage");
       /*try{
         const response1=await fetch(
-          `https://shop-website-backend-irx9.onrender.com/checkComponentID?componentID=${componentID}`,
+          `${backendUrl}/checkComponentID?componentID=${componentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -398,7 +402,7 @@ const updateComponent=async(e)=>{
         console.log("JUST BEFORE  starting the createItem process, The value of the latestComponentID is: "+(latestComponentID+1));
         try{
           const response2=await fetch(
-            `https://shop-website-backend-irx9.onrender.com/createItem`,
+            `${backendUrl}/createItem`,
             {
               method: "POST",
               headers: {"Content-Type":"application/json"},

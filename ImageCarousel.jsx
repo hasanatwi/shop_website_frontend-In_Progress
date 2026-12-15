@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+
+
+const backendUrl="http://localhost:3000";
+
 const norm = (v) => String(v ?? "").trim().toLowerCase();
 
 function imageMatchesSelection(image, selected) {
@@ -30,7 +34,7 @@ function imageMatchesSelection(image, selected) {
   });
 }
 
-export default function ImageCarousel({ itemId, images, setImages, properties, selectedOptions, isAdmin, setSelected }) {
+export default function ImageCarousel({ itemId, images, setImages, properties, selectedOptions, isAdmin, setSelected, currentPrice }) {
   console.log("The images:");
   console.log(images);
   console.log("The first element of images : ");
@@ -47,7 +51,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
    useEffect(() => {
   const fetchDescription = async () => {
     try {
-      const res = await fetch(`https://shop-website-backend-irx9.onrender.com/getItemDescription?component_id=${itemId}`, {
+      const res = await fetch(`${backendUrl}/getItemDescription?component_id=${itemId}`, {
         credentials: "include",
       });
 
@@ -69,7 +73,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
 
   const handleSaveDescription = async () => {
   try {
-    const res = await fetch("https://shop-website-backend-irx9.onrender.com/updateItemDescription", {
+    const res = await fetch(`${backendUrl}/updateItemDescription`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -145,7 +149,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
   };
 
   try {
-    const res = await fetch("https://shop-website-backend-irx9.onrender.com/deleteItemImageOption", {
+    const res = await fetch(`${backendUrl}/deleteItemImageOption`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -270,7 +274,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
   };
 
   try {
-    const res = await fetch("https://shop-website-backend-irx9.onrender.com/updateItemImageProperty", {
+    const res = await fetch(`${backendUrl}/updateItemImageProperty`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -314,7 +318,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
     const handleDeleteImage = async (deleteIndex) => {
     try {
       console.log("The handleDeleteImage is entered");
-      const res = await fetch("https://shop-website-backend-irx9.onrender.com/deleteItemImage", {
+      const res = await fetch(`${backendUrl}/deleteItemImage`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -435,7 +439,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
                   }}
                   onBlur={handleSaveDescription}
               />
-            <p>PRICE: </p>
+            <p>PRICE: {currentPrice}</p>
 
           </div>
             </div>

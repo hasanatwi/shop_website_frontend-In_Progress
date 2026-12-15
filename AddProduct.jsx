@@ -1,5 +1,8 @@
 import React, { useRef, useState } from "react";
 
+
+const backendUrl="http://localhost:3000";
+
 function AddProduct() {
   const cameraInputRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);

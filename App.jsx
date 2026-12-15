@@ -11,6 +11,8 @@ import Page from "./Page";
 import AddOptions from "./AddOptions";
 import AddElementPage from "./AddElementPage";
 
+const backendUrl="http://localhost:3000";
+
 function KeyedByUrl({ children }) {
   const location = useLocation();
   return <Fragment key={location.pathname + location.search}>{children}</Fragment>;
@@ -45,7 +47,7 @@ const getGlobalZIndex=async(e)=>{
       console.log("The getGlobalZIndex started");
     try{
       const response=await fetch(
-        'https://shop-website-backend-irx9.onrender.com/getGlobalZIndex',
+        `${backendUrl}/getGlobalZIndex`,
         {
           method: "GET",
           credentials: "include",
@@ -71,7 +73,7 @@ const getGlobalZIndex=async(e)=>{
       console.log("The innerGlobalZIndex that I want to put in the DB is: "+innerGlobalZIndex);
     try{
       const response=await fetch(
-        'https://shop-website-backend-irx9.onrender.com/updateGlobalZIndex',
+        `${backendUrl}/updateGlobalZIndex`,
         {
           method: "POST",
           headers: {"Content-Type":"application/json"},
@@ -96,20 +98,16 @@ useEffect(()=>{
 },[pages]);
 const getPages=async()=>{
   try{
-const response=await fetch(
-    'https://shop-website-backend-irx9.onrender.com/getPages',
-    {
-      method: "GET",
-      headers: {"Content-Type":"application/json"},
-      credentials: "include",
-    },
-  );
-    if(response.ok){
-}
-    if(!response.ok){
-}
-    const result=await response.json();
-    setPages(result.data);
+    const response=await fetch(
+        `${backendUrl}/getPages`,
+        {
+          method: "GET",
+          headers: {"Content-Type":"application/json"},
+          credentials: "include",
+        },
+      );
+        const result=await response.json();
+        setPages(result.data);
   }
   catch(err){ 
     console.error("catch error:",err);

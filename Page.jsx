@@ -7,6 +7,9 @@
     import ImageCarousel from "./ImageCarousel";
     import { showEmailError } from "./showEmailError.js";
     import { showPasswordError } from "./showPasswordError.js";
+
+    
+    const backendUrl="http://localhost:3000";
     
     export default function Page({page_id, name, innerGlobalZIndex, setInnerGlobalZIndex, setNameOfTheUser, nameOfTheUser, isAdmin, setIsAdmin}) {
       const containerRef = useRef(null);
@@ -73,7 +76,7 @@
             return;
           }
           try {
-            const response = await fetch("https://shop-website-backend-irx9.onrender.com/signUp", {
+            const response = await fetch(`${backendUrl}/signUp`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               credentials: "include", // needed so the session cookie from req.login is saved
@@ -111,7 +114,7 @@
       const handleLogout = async () => {
       console.log("The const handleLogout was entered");
       try {
-        const response = await fetch(`https://shop-website-backend-irx9.onrender.com/logout`, {
+        const response = await fetch(`${backendUrl}/logout`, {
           method: "GET",
           credentials: "include", // required so the browser sends and clears the session cookie
         });
@@ -170,7 +173,7 @@
         console.log(signInPassword); 
       try{
         console.log("This part is being entered inside the handleSignIn5");
-        const response=await fetch(`https://shop-website-backend-irx9.onrender.com/login`,
+        const response=await fetch(`${backendUrl}/login`,
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -204,7 +207,7 @@
       const getItemImages = async (itemComponentID) => {
     try {
       const response = await fetch(
-        `https://shop-website-backend-irx9.onrender.com/getItemImages?component_id=${itemComponentID}`,
+        `${backendUrl}/getItemImages?component_id=${itemComponentID}`,
         {
           method: "GET",
           credentials: "include",
@@ -238,7 +241,7 @@
       formData.append("image", itemImageFile);
       formData.append("itemComponentID", itemComponentID);
 
-      const response = await fetch("https://shop-website-backend-irx9.onrender.com/addItemImage", {
+      const response = await fetch(`${backendUrl}/addItemImage`, {
         method: "POST",
         credentials: "include",
         body: formData,
@@ -287,7 +290,7 @@
       const handleDeleteProperty = async (propertyName, itemComponentID) => {
         
         try {
-          const response = await fetch(`https://shop-website-backend-irx9.onrender.com/deleteProperty`, {
+          const response = await fetch(`${backendUrl}/deleteProperty`, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -335,7 +338,7 @@
     if (!optToDelete) return;
 
     try {
-      const response = await fetch(`https://shop-website-backend-irx9.onrender.com/deleteOption`, {
+      const response = await fetch(`${backendUrl}/deleteOption`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -409,7 +412,7 @@
 
       try {
         const response = await fetch(
-          'https://shop-website-backend-irx9.onrender.com/addOption',
+          `${backendUrl}/addOption`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -443,7 +446,7 @@
       const getProperties = async (itemComponentID) => {
       try {
         const response = await fetch(
-          `https://shop-website-backend-irx9.onrender.com/getProperties?component_id=${itemComponentID}`,
+          `${backendUrl}/getProperties?component_id=${itemComponentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -481,7 +484,7 @@
         console.log("We are starting the fetchAndSetProperties: ");
       try {
         const response = await fetch(
-          `https://shop-website-backend-irx9.onrender.com/setProperties/${typeWeAreDealingWith}/${itemComponentID}`,
+          `${backendUrl}/setProperties/${typeWeAreDealingWith}/${itemComponentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -503,7 +506,7 @@
       const updateTypeWeAreDealingWith = async (itemComponentID) => {
     try {
       const response = await fetch(
-        'https://shop-website-backend-irx9.onrender.com/updateTypeWeAreDealingWith',
+        `${backendUrl}/updateTypeWeAreDealingWith`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -532,7 +535,7 @@
       const setTypeID=async(typeName)=>{
         try{
           const response=await fetch(
-            'https://shop-website-backend-irx9.onrender.com/setTypeID',
+            `${backendUrl}/setTypeID`,
             {
               method: "POST",
               headers: {"Content-Type":"application/json"},
@@ -561,7 +564,7 @@
         const getItemTypes=async(e)=>{
         try{
           const response=await fetch(
-            'https://shop-website-backend-irx9.onrender.com/getItemTypes',
+            `${backendUrl}/getItemTypes`,
             {
               method: "GET",
               credentials: "include",
@@ -594,7 +597,7 @@
         console.log("handleItemType was entered");
         try{
           const response=await fetch(
-            'https://shop-website-backend-irx9.onrender.com/addItemType',
+            `${backendUrl}/addItemType`,
             {
               method: "POST",
               headers: {"Content-Type": "application/json"},
@@ -624,7 +627,7 @@
           e.preventDefault();
           try{
               const response=await fetch(
-                "https://shop-website-backend-irx9.onrender.com/addProperty",
+                `${backendUrl}/addProperty`,
                 {
                   method: "POST",
                   headers: {"Content-Type":"application/json"},
@@ -693,7 +696,7 @@
             formData.append("backgroundIsImage", true);
             formData.append("page_id", page_id);
             const response=await fetch(
-              'https://shop-website-backend-irx9.onrender.com/updateBackgroundImage',
+              `${backendUrl}/updateBackgroundImage`,
               {
                 method: "POST",
                 credentials: "include",
@@ -731,7 +734,7 @@
         try{
           console.log("The get background was entered");
           const response=await fetch(
-            `https://shop-website-backend-irx9.onrender.com/getBackground?page_id=${page_id}`,
+            `${backendUrl}/getBackground?page_id=${page_id}`,
             {
               method: "GET",
               credentials:"include",
@@ -762,7 +765,7 @@
           e.preventDefault();
           try{
             const response=await fetch(
-              'https://shop-website-backend-irx9.onrender.com/addPage',
+              `${backendUrl}/addPage`,
               {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
@@ -783,7 +786,7 @@
         try{
           console.log("The new color is: "+color);  
           const response=await fetch(
-            'https://shop-website-backend-irx9.onrender.com/updateBackground',
+            `${backendUrl}/updateBackground`,
             {
               method: "POST",
               headers: {"Content-Type": "application/json"},
@@ -809,7 +812,7 @@
           const getComponents=async()=>{
           try{
             const response=await fetch(
-              'https://shop-website-backend-irx9.onrender.com/getComponents',
+              `${backendUrl}/getComponents`,
               {
                 method:"POST",
                 headers: {"Content-Type":"application/json"},
