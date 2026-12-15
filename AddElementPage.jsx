@@ -405,6 +405,8 @@ const updateComponent=async(e)=>{
           );
           if(response2.ok){
             console.log("the Item was saved in the database successfully");
+            setAddButtonPressed(false);
+            setCreateComponentPage(false);
           }
           else{
             console.log("The Item wasn't saved in the database");
@@ -743,10 +745,7 @@ const updateComponent=async(e)=>{
             navigate(-1);
           }}
           >Confirm Edit</button>)}
-          {!editClicked && (<button onClick={()=>{
-            setAddButtonPressed(false);
-            setCreateComponentPage(false);
-          }} type="submit"
+          {!editClicked && (<button type="submit"
           >Create</button>)}
           {!divDisplayOptions &&
           (
