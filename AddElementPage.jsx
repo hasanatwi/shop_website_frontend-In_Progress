@@ -425,8 +425,6 @@ const updateComponent=async(e)=>{
     
     if(divDisplayOptions)
       navigate(-1);
-    else
-    window.location.reload();
 
   };
 
@@ -752,7 +750,10 @@ const updateComponent=async(e)=>{
             navigate(-1);
           }}
           >Confirm Edit</button>)}
-          {!editClicked && (<button  type="submit"
+          {!editClicked && (<button onClick={()=>{
+            setAddButtonPressed(false);
+            setCreateComponentPage(false);
+          }} type="submit"
           >Create</button>)}
           {!divDisplayOptions &&
           (
