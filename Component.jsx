@@ -16,7 +16,7 @@
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
     const PASSWORD_IDS = [538, 595, 516];
     
-    const backendUrl="https://shop-website-backend-irx9.onrender.com";
+    const backendUrl="http://localhost:3000";
 
     useEffect(()=>{
       console.log("We are in the Component, the value of isAdmin is: "+isAdmin);

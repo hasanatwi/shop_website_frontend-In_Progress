@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 
 
-const backendUrl="https://shop-website-backend-irx9.onrender.com";
+const backendUrl="http://localhost:3000";
 
 const norm = (v) => String(v ?? "").trim().toLowerCase();
 
