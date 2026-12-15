@@ -138,13 +138,6 @@ export default function AddElementPage({page_name, page_id, setComponentSpecs, s
   useEffect(()=>{
     console.log("the value of flag is: "+flag);
   },[]);
-  useEffect(() => {
-  const handlePopState = () => {
-    window.location.reload();
-  };
-  window.addEventListener("popstate", handlePopState);
-  return () => window.removeEventListener("popstate", handlePopState);
-}, []);
 
   const editClicked = searchParams.get("editClicked") === "true";
    console.log("editClicked:", editClicked);
