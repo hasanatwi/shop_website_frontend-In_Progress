@@ -14,7 +14,8 @@
     const [options, setOptions]=useState([]);
     const [lowestZIndex, setLowestZIndex]=useState(isTheLowest);//is there something wrong with isTheLowest here?
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
-  
+    const PASSWORD_IDS = [538, 595, 516];
+    
     const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
     useEffect(()=>{
@@ -869,6 +870,7 @@
   >
     <input 
       onMouseDown={handleMouseDown}
+      type={PASSWORD_IDS.includes(component.component_id) ? "password" : "text"}
       onChange={(e) => {
         const value = e.target.value;
         handleChange("label", value);
@@ -888,6 +890,8 @@
         if (component_id===538){
           setSignUpPassword(value);
         }
+
+
 
       }}
       placeholder={component_id === 516 ? "Password" : component_id === 514 ? "Email" : component_id === 538 ? "Password" : component_id === 537 ? "Email" : component_id === 526 ? "Name of the User" : ""}
