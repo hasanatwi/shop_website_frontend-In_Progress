@@ -16,7 +16,7 @@
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
     const PASSWORD_IDS = [538, 595, 516];
     
-    const backendUrl="https://shop-website-backend-irx9.onrender.com";
+    const backendUrl="http://localhost:3000";
 
     useEffect(()=>{
       console.log("We are in the Component, the value of isAdmin is: "+isAdmin);
@@ -127,10 +127,14 @@
     };
 
     const updateComponent=async(e)=>{
+        console.log("The updateComponent has been entered");
+        console.log("Inside the updateComponent function: ");
+        console.log("the value of x is: "+newSpecs.x);
+        console.log("the value of y is: "+newSpecs.y);
         try
         {
           const response=await fetch(
-          '${backendUrl}/updateComponent',
+          `${backendUrl}/updateComponent`,
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -202,6 +206,8 @@
         x: newX,
         y: newY,
       });
+      console.log("The value of newX is: "+newX);
+      console.log("The value of newY is: "+newY);
       handleChange("x", newX);
       handleChange("y", newY);
     }
