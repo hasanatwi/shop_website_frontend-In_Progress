@@ -2,7 +2,7 @@
   import { useNavigate } from "react-router-dom";
   import { useSearchParams } from "react-router-dom";
 
-  export default function Component({ page_id, specs, component_id, buttonFunctionality, pageToNavigateTo, divHeight, divWidth, editClicked, isInnerComponent, innerGlobalZIndex, setInnerGlobalZIndex, setSignInEmail, setSignInPassword, setDoTheSignIn, nameOfTheUser, setDoTheLogout, isTheLowest, setSignUpUsername, setSignUpEmail, setSignUpPassword, setDoTheSignUp, emailErrorMessage, passwordErrorMessage, isAdmin, setIsAdmin }) {
+  export default function Component({ page_id, specs, component_id, buttonFunctionality, pageToNavigateTo, divHeight, divWidth, editClicked, isInnerComponent, innerGlobalZIndex, setInnerGlobalZIndex, setSignInEmail, setSignInPassword, setDoTheSignIn, nameOfTheUser, setDoTheLogout, isTheLowest, setSignUpUsername, setSignUpEmail, setSignUpPassword, setDoTheSignUp, emailErrorMessage, passwordErrorMessage, isAdmin, setIsAdmin, setIsDeleteComponent }) {
   const [position, setPosition] = useState({ x: specs.x, y: specs.y });
     const [size, setSize] = useState({ width: specs.width, height: specs.height }); // ADDED: state to track resizable size, initialized from specs
     const isDragging = useRef(false);
@@ -16,7 +16,7 @@
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
     const PASSWORD_IDS = [538, 595, 516];
     
-    const backendUrl="https://shop-website-backend-irx9.onrender.com";
+    const backendUrl="http://localhost:3000";
 
     useEffect(()=>{
       console.log("We are in the Component, the value of isAdmin is: "+isAdmin);
@@ -116,6 +116,7 @@
         );
         if(response.ok){
           console.log("The component was deleted successfully");
+          setIsDeleteComponent(true);
         }
         else{
           console.log("Failed to delete the component");

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
 
 
-const backendUrl="https://shop-website-backend-irx9.onrender.com";
+const backendUrl="http://localhost:3000";
 
 function DisplayPages({setPageToNavigateTo, newSelectedPageName, editClicked}){
 const [pages, setPages]=useState(null);
@@ -92,7 +92,7 @@ useEffect(() => {
 );
 }
 
-export default function AddElementPage({page_name, page_id, setComponentSpecs, setCreatePressed, setAddButtonPressed, setCreateComponentPage, type}) {
+export default function AddElementPage({page_name, page_id, setComponentSpecs, setCreatePressed, setAddButtonPressed, setCreateComponentPage, type, setIsCreateComponent}) {
   console.log("The value of type is: "+type);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -364,6 +364,13 @@ const updateComponent=async(e)=>{
           body: JSON.stringify({ latestComponentID: latestComponentID,specs: specs, page_id: (!divDisplayOptions? pageID2: null), buttonFunctionality: buttonFunctionality, pageToNavigateTo: pageToNavigateTo, div_id:  componentID}),
         }
       );
+      if(response.ok){ 
+          setTimeout(() => {
+            setAddButtonPressed(false);
+            setCreateComponentPage(false);
+            setIsCreateComponent(true);
+          }, 1000);
+      }
     } catch (error) {
       console.error("There was an error entering the server", error);
     }
@@ -404,9 +411,8 @@ const updateComponent=async(e)=>{
             }
           );
           if(response2.ok){
+
             console.log("the Item was saved in the database successfully");
-            setAddButtonPressed(false);
-            setCreateComponentPage(false);
           }
           else{
             console.log("The Item wasn't saved in the database");

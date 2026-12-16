@@ -11,7 +11,7 @@ function UserProducts({ admin, email, nameOfTheUser }) {
     const fetchProducts = async () => {
       try {
         const res = await fetch(
-          `https://shop-website-backend-irx9.onrender.com/api/userProducts?email=${email}`,
+          `http://localhost:3000/api/userProducts?email=${email}`,
           {
             credentials: "include",
           }
@@ -37,7 +37,7 @@ function UserProducts({ admin, email, nameOfTheUser }) {
   const handleDelete = async () => {
   try {
     const res = await fetch(
-      `https://shop-website-backend-irx9.onrender.com/api/userProducts?email=${email}`,
+      `http://localhost:3000/api/userProducts?email=${email}`,
       {
         method: "DELETE",
         credentials: "include",

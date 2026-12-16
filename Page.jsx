@@ -9,7 +9,7 @@
     import { showPasswordError } from "./showPasswordError.js";
 
     
-    const backendUrl="https://shop-website-backend-irx9.onrender.com";
+    const backendUrl="http://localhost:3000";
     
     export default function Page({page_id, name, innerGlobalZIndex, setInnerGlobalZIndex, setNameOfTheUser, nameOfTheUser, isAdmin, setIsAdmin}) {
       const containerRef = useRef(null);
@@ -45,6 +45,8 @@
       const [passwordErrorMessage, setPasswordErrorMessage]= useState("");
       const [selected, setSelected]= useState([]);
       const [price, setPrice]= useState(0);
+      const [isCreateComponent, setIsCreateComponent]=useState(false);
+      const [isDeleteComponent, setIsDeleteComponent]=useState(false);
       useEffect(()=>{
         console.log("I am in page.jsx, The value of selected is: ");
         console.log(selected);
@@ -147,6 +149,21 @@
         console.log("when rendering the page the nameOfTheUser is: ");
         console.log(nameOfTheUser);
       },[]);
+
+
+      useEffect(()=>{
+        if(isCreateComponent){
+          getComponents();
+        }
+        setIsCreateComponent(false);
+      },[isCreateComponent]);
+
+      useEffect(()=>{
+        if(isDeleteComponent){
+          getComponents();
+        }
+        setIsDeleteComponent(false);
+      },[isDeleteComponent]);
 
       useEffect(()=>{
         if(doTheSignIn){
@@ -807,9 +824,7 @@
         };
 
       console.log("The value of addButtonPressed is: "+addButtonPressed);
-      
-      useEffect(()=>{
-          const getComponents=async()=>{
+       const getComponents=async()=>{
           try{
             const response=await fetch(
               `${backendUrl}/getComponents`,
@@ -831,6 +846,7 @@
               console.error("There was an error retrieving the data from the database");
             }
           }
+      useEffect(()=>{
             getComponents();
       },[]);
       
@@ -838,7 +854,7 @@
         <div ref={containerRef}>
         {page_id!==2 && (<Page page_id={2} name="header" innerGlobalZIndex={innerGlobalZIndex} setInnerGlobalZIndex={setInnerGlobalZIndex} nameOfTheUser={nameOfTheUser} setNameOfTheUser={setNameOfTheUser} isAdmin={isAdmin} setIsAdmin={setIsAdmin}/>)}
         {!createComponentPage && <AddOptions setType={setType} addButtonPressed={addButtonPressed} setAddButtonPressed={setAddButtonPressed} setCreateComponentPage={setCreateComponentPage}/>}
-        {createComponentPage && <AddElementPage page_name={name} page_id={page_id} setCreatePressed={setCreatePressed} type={type} setAddButtonPressed={setAddButtonPressed} setCreateComponentPage={setCreateComponentPage}/>}
+        {createComponentPage && <AddElementPage page_name={name} page_id={page_id} setCreatePressed={setCreatePressed} type={type} setAddButtonPressed={setAddButtonPressed} setCreateComponentPage={setCreateComponentPage} setIsCreateComponent={setIsCreateComponent}/>}
           <div className={page_id === 2 ? "header" : `home-page ${addButtonPressed ? "blur" : createComponentPage ? "hidden" : ""}`}      
             style={{
             backgroundColor: (console.log("yo yo the backgroundColor is: " + backgroundColor), `${backgroundColor}`),//here I tried to put a color instead of this and still didn't work
@@ -1182,6 +1198,7 @@
                 passwordErrorMessage= {passwordErrorMessage}
                 setIsAdmin={setIsAdmin}
                 isAdmin={isAdmin}
+                setIsDeleteComponent={setIsDeleteComponent}
                 />
             );
           })}
