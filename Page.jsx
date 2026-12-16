@@ -9,7 +9,7 @@
     import { showPasswordError } from "./showPasswordError.js";
 
     
-    const backendUrl="http://localhost:3000";
+    const backendUrl="https://shop-website-backend-irx9.onrender.com";
     
     export default function Page({page_id, name, innerGlobalZIndex, setInnerGlobalZIndex, setNameOfTheUser, nameOfTheUser, isAdmin, setIsAdmin}) {
       const containerRef = useRef(null);

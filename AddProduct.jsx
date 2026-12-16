@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 
 
-const backendUrl="http://localhost:3000";
+const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
 function AddProduct() {
   const cameraInputRef = useRef(null);

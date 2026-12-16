@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
 
 
-const backendUrl="http://localhost:3000";
+const backendUrl="https://shop-website-backend-irx9.onrender.com";
 
 function DisplayPages({setPageToNavigateTo, newSelectedPageName, editClicked}){
 const [pages, setPages]=useState(null);
