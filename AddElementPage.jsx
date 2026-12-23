@@ -1,6 +1,7 @@
 import { useState, useEffect , useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
+import { getLabelBelowColor } from "./Component";
 
 
 const backendUrl="https://shop-website-backend-irx9.onrender.com";
@@ -53,9 +54,8 @@ useEffect(() => {
       console.log("page.name is :", page.name);
       console.log("selectedPageName is :", selectedPageName);
       return(
-      <div>
+      <div key={page.page_id}>
       <div
-        key={page.page_id}
         style={{
           width: "150px",
           height: "100px",
@@ -73,14 +73,17 @@ useEffect(() => {
             transform: "scale(0.1)", // 150/1500 = 0.1
             transformOrigin: "top left",
           }}
-          onClick={(e)=>{//why isn't this onClick working?
+          onClick={(e)=>{
               console.log("The user clicked on the page and this is the page.name: "+page.name);
               setPageToNavigateTo(page.name);
               setSelectedPageName(page.name);
               setDidSelectPage(true);
             }}
         >
-          <Page page_id={page.page_id} name={page.name} />
+          {/* The preview must not react to clicks, otherwise its own buttons navigate away or submit this form */}
+          <div style={{ pointerEvents: "none" }}>
+            <Page page_id={page.page_id} name={page.name} />
+          </div>
         </div>
       </div>
        <p style={{ margin: "4px 0 0", fontSize: "px", textAlign: "center" }}>
@@ -182,7 +185,7 @@ export default function AddElementPage({page_name, page_id, setComponentSpecs, s
     fontSize: 16,
     fontSizeBelow: 16,
     fontColor: (type === "button" ? "#ffffff" : (type === "block" || type==="divToDisplayProducts") ? "black" : ""),
-    fontColorBelow: "#ffffff",
+    fontColorBelow: "#000000",
     fontWeight: "normal",
     fontWeightBelow: "normal",
 
@@ -221,7 +224,7 @@ export default function AddElementPage({page_name, page_id, setComponentSpecs, s
       setButtonFunctionality(newButtonFunctionality);
       setPageToNavigateTo(newPageToNavigateTo);
       setNewSelectedPageName(newPageToNavigateTo);
-      if(newSpecs.backgroundColor==="" && newSpecs.backgroundImageUrl==="")
+      if(newSpecs && newSpecs.backgroundColor==="" && newSpecs.backgroundImageUrl==="")
         setFlag("green");
       
    }
@@ -257,9 +260,10 @@ const updateComponent=async(e)=>{
         console.log("There is an error: ",err);
       }
       let itemExists=false;
+      let itemWasChecked=false;
       try{
         const response1=await fetch(
-          `${backendUrl}/checkComponentID?componentID=${componentID}`,
+          `${backendUrl}/checkComponentID?componentID=${innerComponentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -267,7 +271,8 @@ const updateComponent=async(e)=>{
         );
         const data1=await response1.json();
         if(response1.ok){
-          if(data1.components>0){
+          itemWasChecked=true;
+          if(data1.components.length>0){
             console.log("The item already exists in the database");
             itemExists=true;
           }
@@ -276,7 +281,7 @@ const updateComponent=async(e)=>{
       catch(err){
         console.log("An error has occured: ",err);
       }
-      if(!itemExists && buttonFunctionality==="navigateToItemPage"){
+      if(itemWasChecked && !itemExists && buttonFunctionality==="navigateToItemPage"){
         console.log("We are about to store the item where it doesn't exist previously in the database");  
         try{
           const response2=await fetch(
@@ -299,9 +304,8 @@ const updateComponent=async(e)=>{
           console.log("An error has occured");
         }
       }
-      if(itemExists && buttonFunctionality!=="navigateToItemPage"){
-          deleteItemByComponentId(innerComponentID);
-      }
+      // If the button no longer navigates to an item page, its item (images, options, description)
+      // is kept in the database, so nothing is lost if the button is switched back later.
     }
   
   const handleChange = (field, value) => {
@@ -353,6 +357,7 @@ const updateComponent=async(e)=>{
     console.log("The pageToNavigateTo is: "+pageToNavigateTo);
     console.log("when submitting to store component The component_id is: "+componentID);
     e.preventDefault();
+    let newComponentID=null;
     try {
       console.log("The store component was entered");
       const response= await fetch(
@@ -365,17 +370,21 @@ const updateComponent=async(e)=>{
         }
       );
       if(response.ok){ 
+          const data=await response.json();
+          // Use the real id given by the database, the counter is only a fallback
+          newComponentID=data.component?.component_id ?? (Number(latestComponentID)+1);
+          // These don't exist when this page is opened from "Add Category"
           setTimeout(() => {
-            setAddButtonPressed(false);
-            setCreateComponentPage(false);
-            setIsCreateComponent(true);
+            setAddButtonPressed?.(false);
+            setCreateComponentPage?.(false);
+            setIsCreateComponent?.(true);
           }, 1000);
       }
     } catch (error) {
       console.error("There was an error entering the server", error);
     }
     
-    if(buttonFunctionality==="navigateToItemPage"){
+    if(newComponentID!==null && buttonFunctionality==="navigateToItemPage"){
       console.log("We are starting the process that happens when the buttonFunctionality is navigateToItemPage");
       /*try{
         const response1=await fetch(
@@ -399,7 +408,7 @@ const updateComponent=async(e)=>{
       /*if(!itemExists){*/
         console.log("We are about to store the item where it doesn't exist previously in the database");  
         console.log("Now we want to start the createItem process");
-        console.log("JUST BEFORE  starting the createItem process, The value of the latestComponentID is: "+(latestComponentID+1));
+        console.log("JUST BEFORE  starting the createItem process, The value of the newComponentID is: "+newComponentID);
         try{
           const response2=await fetch(
             `${backendUrl}/createItem`,
@@ -407,7 +416,7 @@ const updateComponent=async(e)=>{
               method: "POST",
               headers: {"Content-Type":"application/json"},
               credentials: "include",
-              body: JSON.stringify({componentID: (latestComponentID+1)}),
+              body: JSON.stringify({componentID: newComponentID}),
             }
           );
           if(response2.ok){
@@ -729,7 +738,7 @@ const updateComponent=async(e)=>{
           </div>
           <div style={{
             backgroundColor: specs.backgroundColorBelow,
-            fontColor: specs.fontColorBelow,
+            color: getLabelBelowColor(specs),
             fontSize: specs.fontSizeBelow,
             fontWeight: specs.fontWeightBelow,
             width: specs.width,

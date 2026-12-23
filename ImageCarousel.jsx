@@ -38,7 +38,7 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
   console.log("The images:");
   console.log(images);
   console.log("The first element of images : ");
-  console.log(images[0].url);
+  console.log(images[0]?.url);
   const [index, setIndex] = useState(0);
   const [property, setProperty]= useState("");
   const [correspondingOption, setCorrespondingOption]=useState("");
@@ -333,17 +333,13 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
       }
 
       // Only update local state after the DB delete succeeds
-      setImages((prevImages) => {
-        const updated = prevImages.filter((_, i) => i !== deleteIndex);
-
-        setIndex((prevIndex) => {
-          if (updated.length === 0) return 0;
-          if (deleteIndex < prevIndex) return prevIndex - 1;
-          if (prevIndex >= updated.length) return updated.length - 1;
-          return prevIndex;
-        });
-
-        return updated;
+      const newLength = images.length - 1;
+      setImages((prevImages) => prevImages.filter((_, i) => i !== deleteIndex));
+      setIndex((prevIndex) => {
+        if (newLength <= 0) return 0;
+        if (deleteIndex < prevIndex) return prevIndex - 1;
+        if (prevIndex >= newLength) return newLength - 1;
+        return prevIndex;
       });
     } catch (err) {
       console.log("Error deleting image:", err);
@@ -437,9 +433,8 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
                   onChange={(e)=>{
                     setDescription(e.target.value);
                   }}
-                  onBlur={handleSaveDescription}
+                  onBlur={isAdmin ? handleSaveDescription : undefined}
               />
-            <p>PRICE: {currentPrice}</p>
 
           </div>
             </div>
@@ -460,15 +455,18 @@ export default function ImageCarousel({ itemId, images, setImages, properties, s
             <ChevronRight size={16} />
           </button>
 
-          <button
+          {isAdmin && (<button
             onClick={() => handleDeleteImage(index)}
             aria-label="Delete this image"
             className="absolute top-1.5 right-1.5 flex items-center justify-center w-7 h-7 rounded-full bg-red-600/80 hover:bg-red-600 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/70"
           >
             <Trash2 size={14} />
-          </button>
+          </button>)}
         </div>
-        )}          <button
+        )}
+        {/* Outside of the image block, so the price shows even when no image matches the selection */}
+        <p>PRICE: {currentPrice ?? "-"}</p>
+          <button
             onClick={()=>{
               if(navigateThroughImagesSentence==="Click here to navigate through all the images"){
                 setNavigateThroughImagesSentence("Click here to navigate through the images that satisify the selected options");

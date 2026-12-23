@@ -8,6 +8,7 @@ export function showPasswordError(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
   const flag = strongPasswordRegex.test(password);
   if (flag) {
+    setPasswordErrorMessage("");
     return true;
   } else {
     setPassword("");
@@ -24,6 +25,9 @@ export function showPasswordError(
     if (!/[@$!%*?&]/.test(password))
       errorMessage +=
         "Password must contain at least one special character (@, $, !, %, *, ?, &). ";
+    if (errorMessage === "")
+      errorMessage =
+        "Password can only contain letters, digits and these special characters: @, $, !, %, *, ?, &. ";
     setPasswordErrorMessage(errorMessage);
     console.log("The password is in wrong format");
     return false;

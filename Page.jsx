@@ -11,7 +11,7 @@
     
     const backendUrl="https://shop-website-backend-irx9.onrender.com";
     
-    export default function Page({page_id, name, innerGlobalZIndex, setInnerGlobalZIndex, setNameOfTheUser, nameOfTheUser, isAdmin, setIsAdmin}) {
+    export default function Page({page_id, name, innerGlobalZIndex, setInnerGlobalZIndex, setNameOfTheUser, nameOfTheUser, isAdmin, setIsAdmin, refreshPages}) {
       const containerRef = useRef(null);
       const [divHeight, setDivHeight] = useState(0);
       const [divWidth, setDivWidth] = useState(0);
@@ -55,8 +55,68 @@
         console.log("I am in page.jsx, The value of price is: ");
         console.log(price);
       },[price]);
-      const handleAddPrice=async()=>{
+      const [prices, setPrices]= useState([]);
 
+      const getPrices = async (itemComponentID) => {
+        try {
+          const response = await fetch(`${backendUrl}/getPrices?component_id=${itemComponentID}`, {
+            method: "GET",
+            credentials: "include",
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            console.log("Failed to get the prices:", data.message);
+            return;
+          }
+          setPrices(data.prices);
+        } catch (err) {
+          console.log("There was an error getting the prices:", err);
+        }
+      };
+
+      // The option chosen for each property, e.g. {Color: "Black", Weight: "25"}
+      const getChosenOptions = () => Object.fromEntries(
+        properties.map((property, index) => [property.property, selectedOptions[index] ?? ""])
+      );
+
+      // A price applies when all of its options are selected. If several apply, the one with
+      // the most options wins, then the newest one. A price without options is the default price.
+      const getCurrentPrice = () => {
+        const norm = (v) => String(v ?? "").trim().toLowerCase();
+        const chosen = Object.fromEntries(
+          Object.entries(getChosenOptions()).map(([prop, option]) => [norm(prop), norm(option)])
+        );
+        const conditions = (p) => Object.entries(p.selected || {}).filter(([, option]) => norm(option) !== "");
+        const matching = prices
+          .filter((p) => conditions(p).every(([prop, option]) => chosen[norm(prop)] === norm(option)))
+          .sort((a, b) => conditions(b).length - conditions(a).length || b.price_id - a.price_id);
+        return matching[0]?.price_value;
+      };
+
+      const handleAddPrice=async()=>{
+        if (price === "" || !(Number(price) >= 0)) {
+          alert("Please enter a valid price");
+          return;
+        }
+        try {
+          const response = await fetch(`${backendUrl}/setPrice`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ itemComponentID, selected: getChosenOptions(), price }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            console.log("Error saving the price:", data.message);
+            alert("Failed to save the price");
+            return;
+          }
+          await getPrices(itemComponentID);
+          alert("The price was saved successfully");
+        } catch (err) {
+          console.log("There was an error saving the price:", err);
+          alert("There was an error saving the price");
+        }
       }
 
         useEffect(()=>{
@@ -69,7 +129,6 @@
           console.log("The handleSignUp was entered");
           console.log("The signUpUsername is: "+signUpUsername);
           console.log("The signUpEmail is: "+signUpEmail);
-          console.log("The signUpPassword is: "+signUpPassword);
           if (!signUpUsername.trim() || !signUpEmail.trim() || !signUpPassword) {
             alert("Please fill in all the fields");
             return;
@@ -177,17 +236,11 @@
         console.log(signInEmail);
       },[signInEmail]);
 
-      useEffect(()=>{
-        console.log("The value of signInPassword is: ");
-        console.log(signInPassword);
-      },[signInPassword]);
         {/*is there something wrong in this handleSignIn that is implemented afterwards?*/}
       const handleSignIn=async()=>{  
         console.log("The const handleSignIn was entered");
         console.log("The signInEmail is: ");
         console.log(signInEmail); 
-        console.log("The signInPassword is: ");
-        console.log(signInPassword); 
       try{
         console.log("This part is being entered inside the handleSignIn5");
         const response=await fetch(`${backendUrl}/login`,
@@ -220,6 +273,7 @@
 
 
       const itemImageInputRef = useRef(null);
+      const itemCameraInputRef = useRef(null);
 
       const getItemImages = async (itemComponentID) => {
     try {
@@ -325,7 +379,11 @@
           }
 
           console.log("Property deleted successfully:", data.properties);
-          setProperties(data.properties); // updated itemType-level properties list
+          // data.properties is the itemType-level list, which doesn't have this item's options,
+          // so only remove the deleted property from the item's own list
+          setProperties(prev => prev.filter(
+            (prop) => prop.property.toLowerCase() !== propertyName.toLowerCase()
+          ));
         } catch (err) {
           console.log("Error deleting property:", err);
         }
@@ -480,7 +538,7 @@
 
         console.log("The properties are:");
         console.log(data.properties);
-        setProperties(data.properties);
+        setProperties(data.properties || []);
 
         return data.properties;
 
@@ -489,9 +547,11 @@
       }
     };
       useEffect(()=>{
+        if(page_id!==10 || !itemComponentID) return; // only the Item page displays an item
         updateTypeWeAreDealingWith(itemComponentID);
         getProperties(itemComponentID);
         getItemImages(itemComponentID); 
+        getPrices(itemComponentID);
       },[]);
       useEffect(()=>{
         console.log("the properties of the item becomes: ");
@@ -501,7 +561,7 @@
         console.log("We are starting the fetchAndSetProperties: ");
       try {
         const response = await fetch(
-          `${backendUrl}/setProperties/${typeWeAreDealingWith}/${itemComponentID}`,
+          `${backendUrl}/setProperties/${encodeURIComponent(typeWeAreDealingWith)}/${itemComponentID}`,
           {
             method: "GET",
             credentials: "include",
@@ -513,7 +573,7 @@
         }
 
         const data = await response.json();
-        setProperties(data.properties);
+        setProperties(data.properties || []);
 
       } catch (err) {
         console.error("Error fetching properties:", err);
@@ -664,7 +724,7 @@
                 console.log("The data.message is: ");
                 console.log(data.message);
                 console.log("The process in the server didn't go successfully");
-                if(data.message.includes("existing properties"))
+                if(data.message.includes("already exists"))
                   alert("The property already exists, add a new property");
                 else
                   alert("The property wasn't added, an error occured");
@@ -722,7 +782,7 @@
             );  
           }
           catch(err){
-            console.log("There is an error: ",error);
+            console.log("There is an error: ",err);
           }
       };
         const handleImageChange = (event) => {
@@ -792,7 +852,8 @@
             );
             if(response.ok){
               console.log("New page named: "+newPageName+" was added to the database");
-              alert("A new page was created")
+              alert("A new page was created");
+              refreshPages?.(); // so that the route of the new page exists right away
             }
           }
           catch(err){
@@ -835,9 +896,11 @@
                 body: JSON.stringify({page_id: page_id}),
               }
             );
-            if(response.ok){
-              console.log("The components were retrieved from the database successfully");
+            if(!response.ok){
+              console.log("The components were not retrieved from the database");
+              return;
             }
+            console.log("The components were retrieved from the database successfully");
             const data=await response.json();
             const components=data.components;
             setComponents(components);
@@ -852,7 +915,7 @@
       
       return (
         <div ref={containerRef}>
-        {page_id!==2 && (<Page page_id={2} name="header" innerGlobalZIndex={innerGlobalZIndex} setInnerGlobalZIndex={setInnerGlobalZIndex} nameOfTheUser={nameOfTheUser} setNameOfTheUser={setNameOfTheUser} isAdmin={isAdmin} setIsAdmin={setIsAdmin}/>)}
+        {page_id!==2 && (<Page page_id={2} name="header" refreshPages={refreshPages} innerGlobalZIndex={innerGlobalZIndex} setInnerGlobalZIndex={setInnerGlobalZIndex} nameOfTheUser={nameOfTheUser} setNameOfTheUser={setNameOfTheUser} isAdmin={isAdmin} setIsAdmin={setIsAdmin}/>)}
         {!createComponentPage && <AddOptions setType={setType} addButtonPressed={addButtonPressed} setAddButtonPressed={setAddButtonPressed} setCreateComponentPage={setCreateComponentPage}/>}
         {createComponentPage && <AddElementPage page_name={name} page_id={page_id} setCreatePressed={setCreatePressed} type={type} setAddButtonPressed={setAddButtonPressed} setCreateComponentPage={setCreateComponentPage} setIsCreateComponent={setIsCreateComponent}/>}
           <div className={page_id === 2 ? "header" : `home-page ${addButtonPressed ? "blur" : createComponentPage ? "hidden" : ""}`}      
@@ -879,7 +942,6 @@
               value={typeWeAreDealingWith}
               onChange={(e) => {
                 const newValue = e.target.value;
-                fetchAndSetProperties(e.target.value, itemComponentID);
                 if (newValue === typeWeAreDealingWith) return; // no actual change
 
                 const confirmChange = window.confirm(
@@ -887,6 +949,7 @@
                 );
 
                 if (confirmChange) {
+                  fetchAndSetProperties(newValue, itemComponentID);
                   setTypeWeAreDealingWith(newValue);
                   setTypeID(newValue);
                 } else {
@@ -895,6 +958,7 @@
                 }
               }}
             >
+              <option value="" disabled>Select a type</option>
               {arrayItemTypes.map((item, index) => (
                 <option key={index} value={item}>{item}</option>
               ))}
@@ -984,8 +1048,8 @@
             
             {(isOption) && (<div>
             {properties.map((property, index) => (
-              <div>
-              <div key={index} style={{ marginBottom: "10px",
+              <div key={index}>
+              <div style={{ marginBottom: "10px",
                     display: "flex",
                     alignItems: "center",
               }}>
@@ -1054,8 +1118,8 @@
               marginBottom: "0 auto",
               marginRight: "0 auto",
             }}>
-              {(images.length>0) && (<div><ImageCarousel images={images} setImages={setImages} itemId={itemComponentID} properties={properties} selectedOptions={selectedOptions} isAdmin={isAdmin} setSelected={setSelected}/></div>)}
-              {(images.length===0) && (<h1>No images to display</h1>)}
+              {(images.length>0) && (<div><ImageCarousel images={images} setImages={setImages} itemId={itemComponentID} properties={properties} selectedOptions={selectedOptions} isAdmin={isAdmin} setSelected={setSelected} currentPrice={getCurrentPrice()}/></div>)}
+              {(images.length===0) && (<div><h1>No images to display</h1><p>PRICE: {getCurrentPrice() ?? "-"}</p></div>)}
               <div className="itemPropertiesDisplay">
               {properties.map((property, index) => (
                 <div
@@ -1101,10 +1165,19 @@
         <input type="number" value={price} onChange={(e)=>{
           setPrice(e.target.value);
         }}></input>
-        <button onClick={handleAddPrice()}>Set the price</button>
+        <button onClick={handleAddPrice}>Set the price</button>
         <p>Add an image to the list of images that you want to display when we are in this Item</p>
         <div className="addImageToItem">
-          <button type="button">Take Picture</button>
+          <button type="button" onClick={()=>itemCameraInputRef.current.click()}>Take Picture</button>
+          <input
+            ref={itemCameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            style={{ display: "none" }}
+            onClick={(e)=>{ e.target.value=""; }}
+            onChange={handleItemImageChange}
+          />
           <button type="button" onClick={handleItemImageUploadClick}>
             Upload Image
           </button>
@@ -1173,6 +1246,7 @@
               )
             return (
               <Component //here i need you to edit if the component_id={503} margin right the most right of the screen by 15px
+                key={component.component_id}
                 page_id={page_id}
                 component_id={component.component_id}
                 specs={component.specs}
@@ -1194,6 +1268,8 @@
                 setSignUpUsername= {setSignUpUsername}
                 setSignUpEmail= {setSignUpEmail}
                 setSignUpPassword= {setSignUpPassword}
+                signUpEmail={signUpEmail}
+                signUpPassword={signUpPassword}
                 emailErrorMessage= {emailErrorMessage}
                 passwordErrorMessage= {passwordErrorMessage}
                 setIsAdmin={setIsAdmin}
@@ -1297,6 +1373,15 @@
                 >
                   📸 Take Picture
                 </button>
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  style={{ display: "none" }}
+                  onClick={(e)=>{ e.target.value=""; }}
+                  onChange={handleImageChange}
+                />
                 <label className="uploadButton">
                   Upload Image
                   <input

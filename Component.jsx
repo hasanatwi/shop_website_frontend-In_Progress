@@ -2,7 +2,16 @@
   import { useNavigate } from "react-router-dom";
   import { useSearchParams } from "react-router-dom";
 
-  export default function Component({ page_id, specs, component_id, buttonFunctionality, pageToNavigateTo, divHeight, divWidth, editClicked, isInnerComponent, innerGlobalZIndex, setInnerGlobalZIndex, setSignInEmail, setSignInPassword, setDoTheSignIn, nameOfTheUser, setDoTheLogout, isTheLowest, setSignUpUsername, setSignUpEmail, setSignUpPassword, setDoTheSignUp, emailErrorMessage, passwordErrorMessage, isAdmin, setIsAdmin, setIsDeleteComponent }) {
+  // Text with the same color as its background can't be read, so show it in black
+  // (or in white if the background is black)
+  export const getLabelBelowColor = (specs) => {
+    const color = (specs.fontColorBelow || "").toLowerCase();
+    const background = (specs.backgroundColorBelow || "").toLowerCase();
+    if (color && color !== background) return color;
+    return background === "#000000" ? "#ffffff" : "#000000";
+  };
+
+  export default function Component({ page_id, specs, component_id, buttonFunctionality, pageToNavigateTo, divHeight, divWidth, editClicked, isInnerComponent, innerGlobalZIndex, setInnerGlobalZIndex, setSignInEmail, setSignInPassword, setDoTheSignIn, nameOfTheUser, setDoTheLogout, isTheLowest, setSignUpUsername, setSignUpEmail, setSignUpPassword, setDoTheSignUp, emailErrorMessage, passwordErrorMessage, signUpEmail, signUpPassword, isAdmin, setIsAdmin, setIsDeleteComponent }) {
   const [position, setPosition] = useState({ x: specs.x, y: specs.y });
     const [size, setSize] = useState({ width: specs.width, height: specs.height }); // ADDED: state to track resizable size, initialized from specs
     const isDragging = useRef(false);
@@ -12,7 +21,7 @@
     const [newSpecs, setNewSpecs]=useState(specs);
     const [moveObject, setMoveObject]= useState(false);
     const [options, setOptions]=useState([]);
-    const [lowestZIndex, setLowestZIndex]=useState(isTheLowest);//is there something wrong with isTheLowest here?
+    const [lowestZIndex, setLowestZIndex]=useState(Boolean(isTheLowest));//isTheLowest can be null in the database
     const [lowestZIndexButtonLabel, setLowestZIndexButtonLabel]=useState(lowestZIndex ? "normal height" : "Set the lowest");
     const PASSWORD_IDS = [538, 595, 516];
     
@@ -31,7 +40,7 @@
     const updateIsTheLowest = async (value) => {
   try {
     const response = await fetch(
-      '${backendUrl}/updateIsTheLowest',
+      `${backendUrl}/updateIsTheLowest`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -65,11 +74,10 @@
         handleChange("label","");
     }, []);
 
-    useEffect(()=>{
-      console.log("The value of newSpecs is: ");
-      console.log(newSpecs);
-    },[newSpecs]);
-    console.log(newSpecs.label);
+    // For inputs, newSpecs.label holds what the user is typing (it can be a password),
+    // so the original label is the one that should be saved or sent to the edit page.
+    const getSpecsToSave = () =>
+      specs.type==="input" ? { ...newSpecs, label: specs.label } : newSpecs;
     console.log("The value of moveObject is: "+moveObject);
     console.log("The value of buttonFunctionality is: "+buttonFunctionality);
     console.log("The value of pageToNavigateTo is: "+pageToNavigateTo);
@@ -89,7 +97,7 @@
     const addCategoryToDivision=async(e)=>{
       try{
         const response=await fetch(
-          '${backendUrl}/addCategoryToDivision',
+          `${backendUrl}/addCategoryToDivision`,
           {
             method: "POST",
             headers: {"Content-Type":"application/json"},
@@ -140,7 +148,7 @@
             method: "POST",
             headers: {"Content-Type":"application/json"},
             credentials: "include",
-            body: JSON.stringify({newSpecs: newSpecs, page_id: page_id, component_id}),
+            body: JSON.stringify({newSpecs: getSpecsToSave(), page_id: page_id, component_id}),
           }
         );
         if(response.ok){
@@ -160,14 +168,13 @@
     };
     const handleMouseDown = (e) => {
       console.log("The handleMouseDown was entered");
-      const tempZ=innerGlobalZIndex;
+      if(!isAdmin) return; // only the admin can move components and save them
+      const tempZ=Number(innerGlobalZIndex) || 0;
       console.log("The new tempZ is: "+tempZ);
       handleChange("zIndex", (tempZ+1));
       setInnerGlobalZIndex(tempZ+1);
-      if(isAdmin)
-      isDragging.current = true;
+      isDragging.current = true; // handleMouseUp saves the component, with the new zIndex
       console.log("The isDragging.current was set to true");
-      updateComponent();
       offset.current = {
         x: e.clientX - position.x,
         y: e.clientY - position.y, 
@@ -313,7 +320,7 @@
           console.log("The value of editClicked is: "+editClicked);
           if(editClicked){
             console.log("Editing should start now");
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
             
           }
           else{
@@ -351,7 +358,9 @@
             justifyContent: "center",
           }}
           
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );
@@ -371,7 +380,7 @@
           alignItems: "center",
           justifyContent: "center",
           backgroundColor:specs.backgroundColorBelow,
-          fontColor: specs.fontColorBelow,
+          color: getLabelBelowColor(specs),
           fontSize: specs.fontSizeBelow,
           fontWeight: specs.fontWeightBelow,
         }}
@@ -413,7 +422,7 @@
         }}
         onClick={()=>{
           if(editClicked){
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
            
           }
           else{
@@ -443,7 +452,9 @@
             justifyContent: "center",
           }}
           
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );
@@ -519,7 +530,7 @@
           }
           console.log("The value of moveObject is: "+moveObject);
           if(editClicked){
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
             
           }
           else{
@@ -567,7 +578,9 @@
             alignItems: "center",
             justifyContent: "center",
           }}
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );
@@ -618,7 +631,7 @@
           }
           console.log("The value of moveObject is: "+moveObject);
           if(editClicked){
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
             
           }
           else{
@@ -671,6 +684,7 @@
           editClicked={editClicked}
           isInnerComponent={true}
           isAdmin={isAdmin}
+          setIsDeleteComponent={getInnerComponents}
         />
       </div>
       ))}
@@ -719,7 +733,9 @@
             alignItems: "center",
             justifyContent: "center",
           }}
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );
@@ -772,7 +788,7 @@
           }
           console.log("The value of moveObject is: "+moveObject);
           if(editClicked){
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
             }
         }}
         >
@@ -781,6 +797,7 @@
         {isAdmin && (
         <>
         <div
+          ref={resizeHandleRef}
           onMouseDown={handleResizeMouseDown}
           style={{
             position: "absolute",
@@ -846,7 +863,9 @@
             justifyContent: "center",
           }}
           
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );
@@ -903,7 +922,7 @@
       }}
       placeholder={component_id === 516 ? "Password" : component_id === 514 ? "Email" : component_id === 538 ? "Password" : component_id === 537 ? "Email" : component_id === 526 ? "Name of the User" : ""}
       className="btn btn-draggable"
-      value={newSpecs.label}
+      value={component_id===537 ? (signUpEmail ?? "") : component_id===538 ? (signUpPassword ?? "") : newSpecs.label}
       style={{
         width: "100%",
         height: "100%",
@@ -930,7 +949,7 @@
           }
           console.log("The value of moveObject is: "+moveObject);
           if(editClicked){
-            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(specs))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
+            navigate(`/addElementPage?editClicked=true&newSpecs=${encodeURIComponent(JSON.stringify(getSpecsToSave()))}&newPage_id=${page_id}&newComponent_id=${component_id}&buttonFunctionality=${buttonFunctionality}&pageToNavigateTo=${pageToNavigateTo}`);
             
           }
         }}
@@ -963,7 +982,9 @@
             alignItems: "center",
             justifyContent: "center",
           }}
-          onClick={() => {
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation(); // don't also trigger the click of the component itself
             const confirmed = window.confirm(
               "Are you sure you want to delete this component?"
             );

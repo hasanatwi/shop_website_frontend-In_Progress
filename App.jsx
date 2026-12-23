@@ -58,7 +58,7 @@ const getGlobalZIndex=async(e)=>{
         const data=await response.json();
         console.log("*********************************************************************");
         console.log("first rendering the page The globalZIndex is: "+data.globalZIndex);
-        setInnerGlobalZIndex(data.globalZIndex);
+        setInnerGlobalZIndex(Number(data.globalZIndex) || 0);
       }
       else{
         console.log("The response wasn't ok");
@@ -107,7 +107,10 @@ const getPages=async()=>{
         },
       );
         const result=await response.json();
-        setPages(result.data);
+        if(response.ok)
+          setPages(result.data);
+        else
+          console.log("Failed to get the pages: ",result.message);
   }
   catch(err){ 
     console.error("catch error:",err);
@@ -153,7 +156,7 @@ return (
       ))}
       <Route
         path="/header"
-        element={ <Page page_id={2} nameOfTheUser={nameOfTheUser} setNameOfTheUser={setNameOfTheUser} setIsAdmin={setIsAdmin} isAdmin={isAdmin}/>}//here I am sending the value of nameOfTheUser but it's not printing in the Page when page_id=2
+        element={ <Page page_id={2} name="header" innerGlobalZIndex={innerGlobalZIndex} setInnerGlobalZIndex={setInnerGlobalZIndex} refreshPages={getPages} nameOfTheUser={nameOfTheUser} setNameOfTheUser={setNameOfTheUser} setIsAdmin={setIsAdmin} isAdmin={isAdmin}/>}//here I am sending the value of nameOfTheUser but it's not printing in the Page when page_id=2
       />
       <Route
       path="/Item"
@@ -165,6 +168,8 @@ return (
             innerGlobalZIndex={innerGlobalZIndex}
             setInnerGlobalZIndex={setInnerGlobalZIndex}
             nameOfTheUser={nameOfTheUser}
+            setNameOfTheUser={setNameOfTheUser}
+            refreshPages={getPages}
             setIsAdmin={setIsAdmin}
             isAdmin={isAdmin}
           />
