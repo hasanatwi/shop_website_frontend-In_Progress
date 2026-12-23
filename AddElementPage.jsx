@@ -130,7 +130,7 @@ export default function AddElementPage({page_name, page_id, setComponentSpecs, s
     useEffect(()=>{
       getLatestComponentID();
     },[]); 
-  const [buttonFunctionality, setButtonFunctionality]= useState("mishNavigate");
+  const [buttonFunctionality, setButtonFunctionality]= useState("notNavigate");
   const [pageToNavigateTo, setPageToNavigateTo]=useState("");
   const [newSelectedPageName, setNewSelectedPageName]=useState("");
   const [innerPageID, setInnerPageID]=useState(0);
@@ -697,7 +697,7 @@ const updateComponent=async(e)=>{
             >
               <option value="navigate">Navigate</option>
               <option value="navigateToItemPage">Navigate to Item Page</option>
-              <option value="mishNavigate">mishNavigate</option>
+              <option value="notNavigate">not Navigate</option>
             </select>
           </label>
           
