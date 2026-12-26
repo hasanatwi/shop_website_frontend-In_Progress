@@ -8,7 +8,7 @@ import ImageCarousel from "./ImageCarousel";
 import { showEmailError } from "./showEmailError.js";
 import { showPasswordError } from "./showPasswordError.js";
 
-const backendUrl = "http://localhost:3000";
+const backendUrl = "https://shop-website-backend-irx9.onrender.com";
 
 export default function Page({
   page_id,

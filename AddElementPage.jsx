@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Page from "./Page";
 import { getLabelBelowColor } from "./Component";
 
-const backendUrl = "http://localhost:3000";
+const backendUrl = "https://shop-website-backend-irx9.onrender.com";
 
 // =============================================================================
 // DisplayPages: small previews used to choose the page a button navigates to

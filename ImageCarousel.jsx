@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 
-const backendUrl = `http://localhost:3000`;
+const backendUrl = `https://shop-website-backend-irx9.onrender.com`;
 // Normalizes a value for comparison: string, trimmed, lowercase (null/undefined -> "")
 const norm = (v) =>
   String(v ?? "")

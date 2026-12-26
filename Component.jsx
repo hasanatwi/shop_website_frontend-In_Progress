@@ -51,7 +51,7 @@ export default function Component({
   // General
   // =============================================================================
 
-  const backendUrl = "http://localhost:3000";
+  const backendUrl = "https://shop-website-backend-irx9.onrender.com";
   const PASSWORD_IDS = [538, 595, 516, 601, 610, 624];
   const navigate = useNavigate();
   const [newSpecs, setNewSpecs] = useState(specs);
