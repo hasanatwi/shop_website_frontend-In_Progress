@@ -10,12 +10,9 @@ function UserProducts({ admin, email, nameOfTheUser }) {
 
     const fetchProducts = async () => {
       try {
-        const res = await fetch(
-          `https://shop-website-backend-irx9.onrender.com/api/userProducts?email=${email}`,
-          {
-            credentials: "include",
-          }
-        );
+        const res = await fetch(`http://localhost:3000/api/userProducts?email=${email}`, {
+          credentials: "include",
+        });
         const data = await res.json();
 
         if (!data.success) {
@@ -35,39 +32,33 @@ function UserProducts({ admin, email, nameOfTheUser }) {
   }, [email]);
 
   const handleDelete = async () => {
-  try {
-    const res = await fetch(
-      `https://shop-website-backend-irx9.onrender.com/api/userProducts?email=${email}`,
-      {
+    try {
+      const res = await fetch(`http://localhost:3000/api/userProducts?email=${email}`, {
         method: "DELETE",
         credentials: "include",
-      }
-    );
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (data.success) {
+      if (data.success) {
         setProducts([]);
         setError(null);
         setLoading(false);
+      } else {
+        setError(data.error || "Failed to delete");
       }
-    else {
-      setError(data.error || "Failed to delete");
+    } catch (err) {
+      console.error("Delete error:", err);
+      setError("Network error");
     }
-  } catch (err) {
-    console.error("Delete error:", err);
-    setError("Network error");
-  }
-};
-  
+  };
+
   if (!email) return <p>Please log in to view your cart.</p>;
   if (loading) return <p>Loading products...</p>;
   if (error) return <p>Error: {error}</p>;
   if (!products.length) return <p>No products found for this email.</p>;
 
-  const totalPriceAll = products
-    .reduce((sum, p) => sum + Number(p.totalprice), 0)
-    .toFixed(2);
+  const totalPriceAll = products.reduce((sum, p) => sum + Number(p.totalprice), 0).toFixed(2);
 
   return (
     <div className="UserProductsDiv">

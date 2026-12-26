@@ -1,3 +1,4 @@
+/* ---------- Home page ---------- */
 .home-page {
   min-height: 100vh;
   width: 100%;
@@ -6,7 +7,6 @@
   align-items: flex-end;
   justify-content: center;
   gap: 2rem; /*1 rem= 16px*/
-  
 }
 
 .home-title {
@@ -22,7 +22,7 @@
   justify-content: center;
 }
 
-
+/* ---------- Buttons ---------- */
 .btn {
   display: flex;
   align-items: center;
@@ -53,7 +53,7 @@
   color: #334155;
   border-color: #cbd5e1;
 }
-.btn-edit-pressed{
+.btn-edit-pressed {
   background-color: #2ac31f;
   color: #334155;
   border-color: #cbd5e1;
@@ -66,13 +66,14 @@
 .btn-edit:active {
   background-color: #e2e8f0;
 }
+/* ---------- Add options window ---------- */
 .add-options-page {
-    position: fixed;/*positions an element relative to the browser window (viewport) so it stays in the same place on the screen even when the page is scrolled*/
-    inset: 0;/*this is a shorthand for top:0, right: 0, bottom: 0, left: 0*/
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
+  position: fixed; /*positions an element relative to the browser window (viewport) so it stays in the same place on the screen even when the page is scrolled*/
+  inset: 0; /*this is a shorthand for top:0, right: 0, bottom: 0, left: 0*/
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
 }
 .add-options-card {
   width: 100%;
@@ -86,7 +87,7 @@
   flex-direction: column;
   gap: 1.25rem;
 }
- 
+
 .add-options-question {
   font-size: 1.25rem;
   font-weight: 600;
@@ -95,31 +96,31 @@
   text-align: center;
 }
 .discard-button {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-    border: 1px solid #ef4444;
-    background-color: #ffffff;
-    color: #ef4444;
-    font-size: 0.95rem;
-    font-weight: 500;
-    cursor: pointer;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ef4444;
+  background-color: #ffffff;
+  color: #ef4444;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .discard-button:hover {
-    background-color: #ef4444;
-    color: #ffffff;
+  background-color: #ef4444;
+  color: #ffffff;
 }
 
 .discard-button:active {
-    background-color: #dc2626;
+  background-color: #dc2626;
 }
 .option-list {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
- 
+
 .option-item {
   display: flex;
   align-items: center;
@@ -134,39 +135,43 @@
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+  transition:
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out;
 }
- 
+
 .option-item:hover {
   background-color: #f1f5f9;
   border-color: #2563eb;
 }
- 
+
 .option-item:active {
   background-color: #e2e8f0;
 }
- 
+
 .option-item svg {
   color: #2563eb;
   flex-shrink: 0;
 }
 
-.hidden{
-  display:none;
+/* ---------- General helpers ---------- */
+.hidden {
+  display: none;
 }
-.blur{
+.blur {
   filter: blur(5px);
 }
+/* ---------- Add / edit element page ---------- */
 .add-element-page {
   max-width: 480px;
   margin: 40px auto;
-  padding-top:220px;
+  padding-top: 220px;
   padding-left: 24px;
   padding-right: 24px;
   padding-bottom: 24px;
   font-family: system-ui, sans-serif;
   color: #1f2937;
-  background-color:lightgray;
+  background-color: lightgray;
 }
 
 .add-element-page h1 {
@@ -272,7 +277,9 @@
   font-weight: 600;
   cursor: pointer;
   border: none;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
 }
 
 .add-element-actions button:active {
@@ -297,33 +304,35 @@
 .add-element-actions button[type="button"]:hover {
   background: #e5e7eb;
 }
+/* ---------- Image buttons and preview ---------- */
 .cameraButton {
-    padding: 12px;
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 16px;
-  }
-  .uploadButton {
-    padding: 12px;
-    background-color: #2196F3;  
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    text-align: center;
-    margin-bottom: 20px;
-  }
-  .imagePreview {
-      width: 100%;
-      max-height: 300px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      border: 1px solid #ccc;
-  }
+  padding: 12px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.uploadButton {
+  padding: 12px;
+  background-color: #2196f3;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.imagePreview {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+}
 
+/* ---------- Header ---------- */
 .header {
   position: fixed;
   top: 0;
@@ -334,44 +343,46 @@
   margin: 0;
   z-index: 1000;
 }
-.propertiesOfItem{
-  font-size:20px;
+/* ---------- Item page: admin settings ---------- */
+.propertiesOfItem {
+  font-size: 20px;
   font-weight: bold;
   margin-left: 40px;
 }
 
-.handleItemTypeClass p{
+.handleItemTypeClass p {
   color: red;
   font-size: 20px;
 }
 
-.handleItemTypeClass label{
+.handleItemTypeClass label {
   color: purple;
   font-size: 20px;
 }
-.propertiesOfItem input{
+.propertiesOfItem input {
   height: 30px;
 }
-.propertiesOfItem select{
+.propertiesOfItem select {
   height: 50px;
   width: 250px;
 }
-.propertiesOfItem button{
+.propertiesOfItem button {
   height: 50px;
   width: 100px;
   font-size: 20px;
-  font-weight: bold;  
+  font-weight: bold;
 }
-.decidingWhatToDisplayInItem{
-  display:flex;
-  gap:10px;
+.decidingWhatToDisplayInItem {
+  display: flex;
+  gap: 10px;
 }
-.decidingWhatToDisplayInItem button{
+.decidingWhatToDisplayInItem button {
   width: 100px;
   height: 60px;
-  font-size:15px;
+  font-size: 15px;
 }
 
+/* ---------- Item page: options, price and quantity ---------- */
 .itemPropertiesDisplay {
   display: flex;
   flex-direction: column;
@@ -386,7 +397,9 @@
   border: 1px solid #e5e5e5;
   border-radius: 8px;
   padding: 10px 14px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .itemPropertiesDisplay > div:hover {
@@ -409,7 +422,9 @@
   border-radius: 6px;
   cursor: pointer;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .itemPropertiesDisplay select:hover {
@@ -429,18 +444,18 @@
   font-size: 13px;
   font-style: italic;
 }
-.itemPropertiesDisplay button{
+.itemPropertiesDisplay button {
   border: none;
-  font-size:20px;
-  background-color:rgb(212, 39, 39);
+  font-size: 20px;
+  background-color: rgb(212, 39, 39);
 }
-.addImageToItem{
+.addImageToItem {
   display: flex;
   gap: 10px;
 }
-.addImageToItem button{
-  background-color:rgb(84, 161, 84);
+.addImageToItem button {
+  background-color: rgb(84, 161, 84);
 }
-.propertyOptionSelection input{
-  width:100px;
+.propertyOptionSelection input {
+  width: 100px;
 }

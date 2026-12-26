@@ -1,7 +1,6 @@
 import React, { useRef, useState } from "react";
 
-
-const backendUrl="https://shop-website-backend-irx9.onrender.com";
+const backendUrl = "http://localhost:3000";
 
 function AddProduct() {
   const cameraInputRef = useRef(null);
@@ -23,15 +22,10 @@ function AddProduct() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
-          Add New Product
-        </h2>
+        <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Add New Product</h2>
 
         {/* Camera Button */}
-        <button
-          className="cameraButton "
-          onClick={handleCameraClick}
-        >
+        <button className="cameraButton " onClick={handleCameraClick}>
           📸 Take Picture
         </button>
 
@@ -50,34 +44,15 @@ function AddProduct() {
         {/* Upload Image */}
         <label className="uploadButton">
           Upload Image
-          <input
-            type="file"
-            accept="image/*"
-            style={{ display: "none" }}
-            onChange={handleImageChange}
-          />
+          <input type="file" accept="image/*" style={{ display: "none" }} onChange={handleImageChange} />
         </label>
 
         {/* Image Preview */}
-        {imagePreview && (
-          <img
-            src={imagePreview}
-            alt="Product Preview"
-            className="imagePreview"
-          />
-        )}
+        {imagePreview && <img src={imagePreview} alt="Product Preview" className="imagePreview" />}
 
-        <input
-          type="text"
-          placeholder="Product Name"
-          style={styles.input}
-        />
+        <input type="text" placeholder="Product Name" style={styles.input} />
 
-        <input
-          type="number"
-          placeholder="Price ($)"
-          style={styles.input}
-        />
+        <input type="number" placeholder="Price ($)" style={styles.input} />
 
         <select style={styles.input}>
           <option>Select Category</option>
@@ -87,15 +62,9 @@ function AddProduct() {
           <option>Spices</option>
         </select>
 
-        <textarea
-          placeholder="Product Description"
-          rows="5"
-          style={styles.textarea}
-        ></textarea>
+        <textarea placeholder="Product Description" rows="5" style={styles.textarea}></textarea>
 
-        <button style={styles.saveButton}>
-          Save Product
-        </button>
+        <button style={styles.saveButton}>Save Product</button>
       </div>
     </div>
   );
