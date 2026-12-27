@@ -76,7 +76,7 @@ export default function Component({
   const getSpecsToSave = () => (specs.type === "input" ? { ...newSpecs, label: specs.label } : newSpecs);
 
   useEffect(() => {
-    console.log("We are in the Component, the value of isAdmin is: " + isAdmin);
+    console.log(" We are in the Component, the value of isAdmin is: " + isAdmin);
   }, []);
 
   useEffect(() => {
